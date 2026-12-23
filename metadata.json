@@ -1,0 +1,6 @@
+{
+  "name": "Chess Academy",
+  "description": "A local-first dark chess learning academy combining interactive chess.js rules, Stockfish WASM sparring, and server-side Gemini move explanations for beginners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

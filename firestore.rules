@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isOwner(userId) && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalInt(data, field, minVal, maxVal) {
+      return !(field in data) || data[field] == null || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarId', 'currentStreak', 'longestStreak', 'totalStudyMinutes', 'schemaVersion', 'createdAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'avatarId', 'currentStreak', 'longestStreak', 'totalStudyMinutes', 'schemaVersion', 'createdAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64 &&
+        isValidOptionalString(data, 'email', 254) &&
+        isValidOptionalString(data, 'photoURL', 1000) &&
+        data.avatarId in ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'] &&
+        data.currentStreak is int && data.currentStreak >= 1 && data.currentStreak <= 100000 &&
+        data.longestStreak is int && data.longestStreak >= 1 && data.longestStreak <= 100000 &&
+        data.totalStudyMinutes is int && data.totalStudyMinutes >= 0 && data.totalStudyMinutes <= 10000000 &&
+        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 10 &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidLessonProgress(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'lessonId', 'completed', 'exerciseCompleted', 'attempts', 'updatedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'lessonId', 'completed', 'exerciseCompleted', 'bestQuizScore', 'attempts', 'completedAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        isValidId(data.lessonId) &&
+        data.completed is bool &&
+        data.exerciseCompleted is bool &&
+        isValidOptionalInt(data, 'bestQuizScore', 0, 100) &&
+        data.attempts is int && data.attempts >= 0 && data.attempts <= 100000 &&
+        isValidOptionalString(data, 'completedAt', 64) &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidQuizResult(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'lessonId', 'score', 'totalQuestions', 'percentage', 'passed', 'createdAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'lessonId', 'score', 'totalQuestions', 'percentage', 'passed', 'createdAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        isValidId(data.lessonId) &&
+        data.score is int && data.score >= 0 && data.score <= 500 &&
+        data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 500 &&
+        data.percentage is int && data.percentage >= 0 && data.percentage <= 100 &&
+        data.passed is bool &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidGameRecord(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'schemaVersion', 'title', 'mode', 'playerColor', 'engineDepth', 'status', 'result', 'initialFen', 'currentFen', 'pgn', 'moves', 'createdAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'schemaVersion', 'title', 'mode', 'playerColor', 'whitePlayerName', 'blackPlayerName', 'engineDepth', 'blackEngineDepth', 'durationSeconds', 'status', 'result', 'resultReason', 'endReason', 'initialFen', 'currentFen', 'pgn', 'moves', 'clockConfig', 'clockState', 'createdAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 10 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.mode in ['vs_stockfish', 'practice', 'local_two_player', 'ai_vs_ai', 'local_free'] &&
+        data.playerColor in ['w', 'b'] &&
+        isValidOptionalString(data, 'whitePlayerName', 64) &&
+        isValidOptionalString(data, 'blackPlayerName', 64) &&
+        data.engineDepth is int && data.engineDepth >= 1 && data.engineDepth <= 30 &&
+        isValidOptionalInt(data, 'blackEngineDepth', 1, 30) &&
+        isValidOptionalInt(data, 'durationSeconds', 0, 10000000) &&
+        data.status in ['active', 'completed'] &&
+        data.result in ['1-0', '0-1', '1/2-1/2', '*'] &&
+        isValidOptionalString(data, 'resultReason', 200) &&
+        isValidOptionalString(data, 'endReason', 64) &&
+        data.initialFen is string && data.initialFen.size() >= 1 && data.initialFen.size() <= 128 &&
+        data.currentFen is string && data.currentFen.size() >= 1 && data.currentFen.size() <= 128 &&
+        data.pgn is string && data.pgn.size() <= 20000 &&
+        data.moves is list && data.moves.size() <= 600 &&
+        (data.moves.size() == 0 || data.moves[0] is map) &&
+        (!('clockConfig' in data) || data.clockConfig == null || data.clockConfig is map) &&
+        (!('clockState' in data) || data.clockState == null || data.clockState is map) &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidXpTransaction(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'dedupKey', 'amount', 'reason', 'category', 'createdAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'dedupKey', 'amount', 'reason', 'category', 'createdAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        data.dedupKey is string && data.dedupKey.size() >= 1 && data.dedupKey.size() <= 160 &&
+        data.amount is int && data.amount >= 1 && data.amount <= 10000 &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 200 &&
+        data.category in ['lesson', 'quiz', 'exercise', 'game', 'achievement', 'challenge', 'video', 'puzzle', 'opening'] &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidPuzzleProgress(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'puzzleId', 'solved', 'attempts', 'hintsUsed', 'bestAttemptCorrect', 'updatedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'puzzleId', 'solved', 'attempts', 'hintsUsed', 'bestAttemptCorrect', 'solvedAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        isValidId(data.puzzleId) &&
+        data.solved is bool &&
+        data.attempts is int && data.attempts >= 0 && data.attempts <= 100000 &&
+        data.hintsUsed is int && data.hintsUsed >= 0 && data.hintsUsed <= 100000 &&
+        data.bestAttemptCorrect is bool &&
+        isValidOptionalString(data, 'solvedAt', 64) &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidOpeningProgress(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'openingId', 'studied', 'practicedCount', 'updatedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'openingId', 'studied', 'practicedCount', 'studiedAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        isValidId(data.openingId) &&
+        data.studied is bool &&
+        data.practicedCount is int && data.practicedCount >= 0 && data.practicedCount <= 100000 &&
+        isValidOptionalString(data, 'studiedAt', 64) &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidAchievementRecord(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'achievementId', 'unlockedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'achievementId', 'unlockedAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        isValidId(data.achievementId) &&
+        data.unlockedAt is string && data.unlockedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function isValidVideoRecord(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'youtubeId', 'title', 'category', 'watched', 'isCustom', 'createdAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'youtubeId', 'title', 'channel', 'category', 'difficulty', 'durationLabel', 'summary', 'watched', 'note', 'isCustom', 'createdAt', 'updatedAt', 'serverUpdatedAt']) &&
+        data.ownerId == userId &&
+        isValidId(data.id) &&
+        data.youtubeId is string && data.youtubeId.matches('^[a-zA-Z0-9_\\-]{11}$') &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        isValidOptionalString(data, 'channel', 100) &&
+        data.category in ['foundations', 'openings', 'tactics', 'endgames', 'classics', 'custom'] &&
+        (!('difficulty' in data) || data.difficulty == null || data.difficulty in ['beginner', 'intermediate', 'advanced']) &&
+        isValidOptionalString(data, 'durationLabel', 32) &&
+        isValidOptionalString(data, 'summary', 600) &&
+        data.watched is bool &&
+        isValidOptionalString(data, 'note', 1000) &&
+        data.isCustom is bool &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    // Owner-isolated user root (contains PII email, strictly owner-read only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isVerifiedOwner(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isVerifiedOwner(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'avatarId', 'currentStreak', 'longestStreak', 'totalStudyMinutes', 'schemaVersion', 'updatedAt', 'serverUpdatedAt']);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      match /lessons/{lessonId} {
+        allow get: if isValidId(userId) && isValidId(lessonId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(lessonId) && isVerifiedOwner(userId) && isValidLessonProgress(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(lessonId) && isVerifiedOwner(userId) && isValidLessonProgress(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().lessonId == existing().lessonId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'exerciseCompleted', 'bestQuizScore', 'attempts', 'completedAt', 'updatedAt', 'serverUpdatedAt']);
+        allow delete: if isValidId(userId) && isValidId(lessonId) && isVerifiedOwner(userId);
+      }
+
+      match /quizzes/{quizId} {
+        allow get: if isValidId(userId) && isValidId(quizId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(quizId) && isVerifiedOwner(userId) && isValidQuizResult(incoming(), userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(quizId) && isVerifiedOwner(userId);
+      }
+
+      match /games/{gameId} {
+        allow get: if isValidId(userId) && isValidId(gameId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(gameId) && isVerifiedOwner(userId) && isValidGameRecord(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(gameId) && isVerifiedOwner(userId) && isValidGameRecord(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          existing().status != 'completed' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'whitePlayerName', 'blackPlayerName', 'engineDepth', 'blackEngineDepth', 'durationSeconds', 'status', 'result', 'resultReason', 'endReason', 'currentFen', 'pgn', 'moves', 'clockConfig', 'clockState', 'updatedAt', 'serverUpdatedAt']);
+        allow delete: if isValidId(userId) && isValidId(gameId) && isVerifiedOwner(userId);
+      }
+
+      match /xp/{txId} {
+        allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(txId) && isVerifiedOwner(userId) && isValidXpTransaction(incoming(), userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(txId) && isVerifiedOwner(userId);
+      }
+
+      match /achievements/{achievementId} {
+        allow get: if isValidId(userId) && isValidId(achievementId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(achievementId) && isVerifiedOwner(userId) && isValidAchievementRecord(incoming(), userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(achievementId) && isVerifiedOwner(userId);
+      }
+
+      match /videos/{videoId} {
+        allow get: if isValidId(userId) && isValidId(videoId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(videoId) && isVerifiedOwner(userId) && isValidVideoRecord(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(videoId) && isVerifiedOwner(userId) && isValidVideoRecord(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().youtubeId == existing().youtubeId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'channel', 'category', 'difficulty', 'durationLabel', 'summary', 'watched', 'note', 'updatedAt', 'serverUpdatedAt']);
+        allow delete: if isValidId(userId) && isValidId(videoId) && isVerifiedOwner(userId);
+      }
+
+      match /puzzles/{puzzleId} {
+        allow get: if isValidId(userId) && isValidId(puzzleId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(puzzleId) && isVerifiedOwner(userId) && isValidPuzzleProgress(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(puzzleId) && isVerifiedOwner(userId) && isValidPuzzleProgress(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().puzzleId == existing().puzzleId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['solved', 'attempts', 'hintsUsed', 'bestAttemptCorrect', 'solvedAt', 'updatedAt', 'serverUpdatedAt']);
+        allow delete: if isValidId(userId) && isValidId(puzzleId) && isVerifiedOwner(userId);
+      }
+
+      match /openings/{openingId} {
+        allow get: if isValidId(userId) && isValidId(openingId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(openingId) && isVerifiedOwner(userId) && isValidOpeningProgress(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(openingId) && isVerifiedOwner(userId) && isValidOpeningProgress(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().openingId == existing().openingId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['studied', 'practicedCount', 'studiedAt', 'updatedAt', 'serverUpdatedAt']);
+        allow delete: if isValidId(userId) && isValidId(openingId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserCloudProfile": {
+      "title": "UserCloudProfile",
+      "description": "Private owner-only profile and sync metadata for a signed-in Google account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "avatarId": { "type": "string", "enum": ["king", "queen", "rook", "bishop", "knight", "pawn"] },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "totalStudyMinutes": { "type": "integer" },
+        "schemaVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "avatarId", "currentStreak", "longestStreak", "totalStudyMinutes", "schemaVersion", "createdAt", "updatedAt", "serverUpdatedAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Synced completion and best quiz score for a single Academy lesson.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "exerciseCompleted": { "type": "boolean" },
+        "bestQuizScore": { "type": "integer" },
+        "attempts": { "type": "integer" },
+        "completedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "lessonId", "completed", "exerciseCompleted", "attempts", "updatedAt", "serverUpdatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Individual quiz attempt record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "passed": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "lessonId", "score", "totalQuestions", "percentage", "passed", "createdAt", "serverUpdatedAt"]
+    },
+    "GameRecord": {
+      "title": "GameRecord",
+      "description": "Saved chess game with PGN, clocks, result metadata, and bounded move history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schemaVersion": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["vs_stockfish", "practice", "local_two_player", "ai_vs_ai", "local_free"] },
+        "playerColor": { "type": "string", "enum": ["w", "b"] },
+        "whitePlayerName": { "type": "string", "maxLength": 64 },
+        "blackPlayerName": { "type": "string", "maxLength": 64 },
+        "engineDepth": { "type": "integer" },
+        "blackEngineDepth": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "result": { "type": "string", "enum": ["1-0", "0-1", "1/2-1/2", "*"] },
+        "resultReason": { "type": "string", "maxLength": 200 },
+        "endReason": { "type": "string", "maxLength": 64 },
+        "initialFen": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "currentFen": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "pgn": { "type": "string", "maxLength": 20000 },
+        "moves": { "type": "array" },
+        "clockConfig": { "type": "object" },
+        "clockState": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "schemaVersion", "title", "mode", "playerColor", "engineDepth", "status", "result", "initialFen", "currentFen", "pgn", "moves", "createdAt", "updatedAt", "serverUpdatedAt"]
+    },
+    "XPTransaction": {
+      "title": "XPTransaction",
+      "description": "Deduplicated XP ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dedupKey": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "amount": { "type": "integer" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": { "type": "string", "enum": ["lesson", "quiz", "exercise", "game", "achievement", "challenge", "video"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "dedupKey", "amount", "reason", "category", "createdAt", "serverUpdatedAt"]
+    },
+    "AchievementRecord": {
+      "title": "AchievementRecord",
+      "description": "Unlocked achievement marker.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "achievementId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unlockedAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "achievementId", "unlockedAt", "serverUpdatedAt"]
+    },
+    "VideoRecord": {
+      "title": "VideoRecord",
+      "description": "Saved custom YouTube chess tutorial or watched/note state for a curated video.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "youtubeId": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^[a-zA-Z0-9_\\-]{11}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "channel": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["foundations", "openings", "tactics", "endgames", "classics", "custom"] },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "durationLabel": { "type": "string", "maxLength": 32 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "watched": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 1000 },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "youtubeId", "title", "category", "watched", "isCustom", "createdAt", "updatedAt", "serverUpdatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudProfile" },
+      "description": "Private owner-only user profile and streak data."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Synced lesson completion records for the owner."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Synced quiz attempt records for the owner."
+    },
+    "/users/{userId}/games/{gameId}": {
+      "schema": { "$ref": "#/entities/GameRecord" },
+      "description": "Synced saved chess games for the owner."
+    },
+    "/users/{userId}/xp/{txId}": {
+      "schema": { "$ref": "#/entities/XPTransaction" },
+      "description": "Synced deduplicated XP transactions for the owner."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementRecord" },
+      "description": "Synced unlocked achievements for the owner."
+    },
+    "/users/{userId}/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoRecord" },
+      "description": "Synced watched video progress, study notes, and custom YouTube URLs for the owner."
+    }
+  }
+}

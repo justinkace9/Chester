@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-canvas: #F5F2EC;
+  --bg-surface: #ECE7DD;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #E3DDD0;
+  --border-hairline: #D4CCC0;
+  --border-strong: #BEB4A4;
+  --text-primary: #1B1C20;
+  --text-secondary: #4D4F56;
+  --text-muted: #6E6A61;
+  --accent-gold: #9C7228;
+  --accent-gold-hover: #815D1F;
+  --accent-gold-soft: rgba(156, 114, 40, 0.14);
+  --accent-gold-contrast: #FFFFFF;
+  --status-success: #267351;
+  --status-success-soft: rgba(38, 115, 81, 0.14);
+  --status-danger: #A83B3B;
+  --status-danger-soft: rgba(168, 59, 59, 0.14);
+  --board-light: #D5D2CA;
+  --board-dark: #6E4F3A;
+  --board-frame: #2B2D34;
+  --board-coord-light: #4A382C;
+  --board-coord-dark: #E2DBD0;
+  --board-highlight: rgba(201, 162, 91, 0.42);
+  --board-selected: rgba(201, 162, 91, 0.58);
+  --board-check: rgba(200, 85, 85, 0.65);
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #121316;
+  --bg-surface: #181A1F;
+  --bg-elevated: #20232A;
+  --bg-subtle: #262A33;
+  --border-hairline: #2C303A;
+  --border-strong: #3C414E;
+  --text-primary: #ECE6DA;
+  --text-secondary: #BDB6A9;
+  --text-muted: #8E897F;
+  --accent-gold: #C9A25B;
+  --accent-gold-hover: #D8B572;
+  --accent-gold-soft: rgba(201, 162, 91, 0.14);
+  --accent-gold-contrast: #121316;
+  --status-success: #46B07E;
+  --status-success-soft: rgba(70, 176, 126, 0.14);
+  --status-danger: #D86464;
+  --status-danger-soft: rgba(216, 100, 100, 0.16);
+  --board-light: #C6C8CC;
+  --board-dark: #6E4F3A;
+  --board-frame: #1E2026;
+  --board-coord-light: #4A382C;
+  --board-coord-dark: #E4DCCE;
+  --board-highlight: rgba(201, 162, 91, 0.36);
+  --board-selected: rgba(201, 162, 91, 0.56);
+  --board-check: rgba(216, 100, 100, 0.65);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes academy-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-academy-in {
+  animation: academy-fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes illegal-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-illegal {
+  animation: illegal-shake 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes piece-arrive {
+  from {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-piece-arrive {
+  animation: piece-arrive 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes arrow-draw {
+  from {
+    stroke-dashoffset: 1000;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.94;
+  }
+}
+
+.animate-arrow-draw {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 0;
+  animation: arrow-draw 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popover-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-academy-in,
+  .animate-illegal,
+  .animate-piece-arrive,
+  .animate-arrow-draw,
+  .animate-popover-in {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle custom scrollbars aligned with the dark academy palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.academy-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.academy-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.academy-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.academy-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+.academy-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-gold);
+}
+
+.academy-scroll-x {
+  scrollbar-width: none;
+}
+
+.academy-scroll-x::-webkit-scrollbar {
+  display: none;
+}
